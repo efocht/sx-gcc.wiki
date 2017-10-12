@@ -33,14 +33,6 @@ cp -r /path/to/SX/include ./sys-include
 
 If you're doing a fresh install from scratch (binutils and gcc), make sure that PREFIX/sx8-nec-superux/include is empty! If you're just reinstalling gcc, leave it be.
 
-```
--#if (defined(_XOPEN_SOURCE) && !defined(VA_LIST)) \
-- || (defined(_SX) && __STDC - 0 == 0 && !defined(VA_LIST))
-+#if !defined(__GNUC) && ((defined(_XOPEN_SOURCE) && !defined(VA_LIST)) \
-+ || (defined(_SX) && __STDC - 0 == 0 && !defined(__VA_LIST))) /* for compatibility */
-# define __VA_LIST typedef _VA_LIST va_list; ``` '>
-```
-
 Now the libs:
 ```
 mkdir -p PREFIX/sx8-nec-superux
