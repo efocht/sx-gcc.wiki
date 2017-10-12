@@ -21,39 +21,55 @@ https://source.tree.se/sx/sx-binutils/svn/trunk will point you at the current de
 You need access to an SX machine or SX cross compilation kit in order to copy SX headers and libs (FLOAT0, 64-bit libs, see the note below!) into the gcc installation prefix, in the sys-include dir (which is used for vendor OS headers).
 
 First the headers:
-> mkdir -p PREFIX/sx8-nec-superux
-> cd PREFIX/sx8-nec-superux
-> cp -r /path/to/SX/include ./sys-include
+```
+mkdir -p PREFIX/sx8-nec-superux
+cd PREFIX/sx8-nec-superux
+cp -r /path/to/SX/include ./sys-include
+```
 
 If you're doing a fresh install from scratch (binutils and gcc), make sure that PREFIX/sx8-nec-superux/include is empty! If you're just reinstalling gcc, leave it be.
 
--#if (defined(_XOPEN_SOURCE) && !defined(VA_LIST)) \ - || (defined(_SX) && __STDC - 0 == 0 && !defined(VA_LIST)) +#if !defined(__GNUC) && ((defined(_XOPEN_SOURCE) && !defined(VA_LIST)) \ + || (defined(_SX) && __STDC - 0 == 0 && !defined(__VA_LIST))) /* for compatibility */ # define __VA_LIST typedef _VA_LIST va_list; ``` '>
+```
+-#if (defined(_XOPEN_SOURCE) && !defined(VA_LIST)) \
+- || (defined(_SX) && __STDC - 0 == 0 && !defined(VA_LIST))
++#if !defined(__GNUC) && ((defined(_XOPEN_SOURCE) && !defined(VA_LIST)) \
++ || (defined(_SX) && __STDC - 0 == 0 && !defined(__VA_LIST))) /* for compatibility */
+# define __VA_LIST typedef _VA_LIST va_list; ``` '>
+```
 
 Now the libs:
-> mkdir -p PREFIX/sx8-nec-superux
-> cd PREFIX/sx8-nec-superux
-> cp -r SX_LIBS ./lib/
+```
+mkdir -p PREFIX/sx8-nec-superux
+cd PREFIX/sx8-nec-superux
+cp -r SX_LIBS ./lib/
+```
 
 SX_LIBS should at minimum include the following SX libraries: * crt1.o, crt2.o, crt3.o, crt4.o, crt5.o, crtn.o * mcrt1.o, mcrt2.o, mcrt3.o, mcrt4.o, mcrt5.o * libm.a * libc.a * libcpp.a * libpthread.a * libpthread_s.a * libt.a * libt_s.a * values-Xa.o, values-Xc.o, values-Xsvr42.o, values-Xt.o * libg.a
 
 NOTE: even though binutils can handle all three floating point flavours (FLOAT0,1,2) and 32- or 64-bit size_t (actually, most of binutils except from the assembler are completely agnostic of all these details), gcc implicitly #defines _SIZE_T64 and uses FLOAT0 floating point flavour (IEEE). thus, you should copy the 64-bit FLOAT0 libraries from an SX system (found in /usr/lib0/lib64/ on a native SX system, or in /SX/usr/lib0/lib64/ on a cross-compilation linux host like a1).
 
 ### Build binutils
-
-cd sx-binutils ./configure --target=sx8-nec-superux --enable-languages=c --prefix=PREFIX make make install cd ..
+```
+cd sx-binutils
+./configure --target=sx8-nec-superux --enable-languages=c --prefix=PREFIX
+make
+make install
+cd ..
+```
 
 Both GNU assembler and GNU linker are working pretty well and you can safely use both of them.
 
-https://source.tree.se/sx/sx-gcc/svn/tools/testbench/sx-exe/
+[https://source.tree.se/sx/sx-gcc/svn/tools/testbench/sx-exe/](https://source.tree.se/sx/sx-gcc/svn/tools/testbench/sx-exe/)
 
 Download the scripts to your system, chmod them to 0755, remove as and ld installed by the SX port of binutils and created softlinks pointing to just downloaded sx[as|ld].sh in their stead. '>
 
 ### Build gcc
-
-> mkdir sx-build
-> cd sx-build
-> ../sx-gcc/configure --target=sx8-nec-superux --enable-languages=c \ --prefix=PREFIX --disable-libssp --disable-threads make
-> make install
+```
+mkdir sx-build
+cd sx-build
+../sx-gcc/configure --target=sx8-nec-superux --enable-languages=c \ --prefix=PREFIX --disable-libssp --disable-threads make
+make install
+```
 
 ## Testing
 
@@ -70,12 +86,16 @@ To run the tests on a SX-6 machine add set_board_info ldflags "-msx6" to the end
 First: add sx/bin to your PATH environment variable, such that the commands sx8-nec-superux-can be found.
 
 From inside the GCC build directory you can now run tests by calling:
-> env RUNTESTFLAGS="--target_board=v00" make check
+```
+env RUNTESTFLAGS="--target_board=v00" make check
+```
 
-It is possible to limit the range of tests, for example: 
-> env RUNTESTFLAGS="--target_board=v00 compile.exp" make check
-> env RUNTESTFLAGS="--target_board=v00 execute.exp" make check
-> env RUNTESTFLAGS="--target_board=v00 builtins.exp" make check
+It is possible to limit the range of tests, for example:
+``` 
+env RUNTESTFLAGS="--target_board=v00 compile.exp" make check
+env RUNTESTFLAGS="--target_board=v00 execute.exp" make check
+env RUNTESTFLAGS="--target_board=v00 builtins.exp" make check
+```
 
 If you need more verbosity, you can add several -v to the RUNTESTFLAGS.
 
