@@ -12,7 +12,11 @@ The installation prefix for the toolchain installation is denoted as PREFIX in t
 
 ### Download the sources
 
-Check out repositories: svn co https://source.tree.se/sx/sx-binutils/svn/trunk sx-binutils svn co https://source.tree.se/sx/sx-gcc/svn/trunk sx-gcc
+Check out repositories: 
+```
+svn co https://source.tree.se/sx/sx-binutils/svn/trunk sx-binutils
+svn co https://source.tree.se/sx/sx-gcc/svn/trunk sx-gcc
+```
 
 https://source.tree.se/sx/sx-binutils/svn/trunk will point you at the current development version of SX port of binutils 2.19. if this version causes you problems, you can try the 2.18 branch from https://source.tree.se/sx/sx-binutils/svn/branches/sx-binutils-2.18/ or one of the released tarballs
 
